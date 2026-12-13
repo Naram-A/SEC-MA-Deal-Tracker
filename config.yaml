@@ -1,0 +1,9 @@
+days_back: 30
+sector: All
+min_deal_size: 0
+keywords: [merger agreement, agreement and plan of merger, acquisition, tender offer, business combination, to acquire]
+# Illustrative SIC prefixes. Quote codes to preserve leading zeros.
+sectors:
+  Tech: ["357", "366", "367", "737"]
+  Healthcare: ["283", "384", "80", "8731"]
+  Energy: ["13", "29", "49"]

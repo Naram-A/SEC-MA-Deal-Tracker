@@ -2,6 +2,22 @@
 
 Screen public merger filings and review the quoted dollar amounts alongside their sources. Each row represents one filing. Multiple filings can refer to the same transaction.
 
+## Breakup fee dashboard
+
+Which filings disclose a breakup fee, and how large is it relative to the stated deal value? Search by company or filter by filing type. The median updates with your selection.
+
+After the offline setup below, run
+
+    python fee_dashboard.py demo/ma_deals_output.sqlite
+
+Open **fees.html** in a browser. All data stays in the file. The fictional examples give two usable ratios of 3%. The third filing has no fee disclosure, so it contributes no ratio. For a live snapshot, replace demo/ with output/ in the command. Verify each fee payer and valuation basis before comparing transactions.
+
+The optional browser test requires Playwright and Chromium.
+
+    python -m pip install playwright
+    python -m playwright install chromium
+    python -m unittest browser_tests.test_dashboard
+
 ## Try it offline
 
 Use Python 3.11+ from the project folder. On macOS or Linux run
@@ -54,6 +70,6 @@ Example SQLite query
 
 Item 1.01 includes unrelated contracts. Long filings can mention multiple transactions or competing offers. The first matching amount may describe a different transaction. Equity and enterprise values can both qualify. Dollar signs are assumed to indicate USD. Unrecognized fields stay blank. Review source terms manually, especially reverse fees and mixed consideration. Offline tests use synthetic text and simulated SEC responses. Live coverage and accuracy have not been validated.
 
-## Publish with GitHub Desktop
+## Related open-source projects
 
-After unzipping, choose File → Add Local Repository and select the folder containing this README. Choose Publish repository. For a public portfolio, clear Keep this code private after checking for personal information. Alternatively create an empty GitHub repository and push the included main branch.
+For alternative approaches to SEC data, see [EdgarTools](https://github.com/dgunning/edgartools) for structured filing analysis and [sec-edgar-downloader](https://github.com/jadchaar/sec-edgar-downloader) for document downloads. This project implements its own retrieval and extraction rules.

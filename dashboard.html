@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakup fees | SEC Deal Tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#153531;font:16px/1.5 system-ui}
+main{max-width:1100px;margin:auto;padding:5vw 4vw}header,.filters,.stats{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid #bdcbc6;padding-bottom:16px}
+small,header{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:650}
+#mode{background:#ffdfa1;padding:5px 12px;border-radius:20px}h1{font:normal clamp(38px,6vw,68px)/1.1 Georgia;margin:38px 0 12px}
+p{color:#46635d;max-width:75ch}input,select{font:inherit;padding:10px;border:1px solid #b9ccc4;border-radius:6px;max-width:100%}
+.stats{margin:28px 0;background:#103f39;color:white;border-radius:12px;padding:24px}
+.stats div{flex:1;min-width:140px}.stats b{display:block;font-size:32px}.stats small{color:#9fe2c6}
+section{overflow:auto;background:white;border-radius:10px;margin-top:18px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:16px;border-bottom:1px solid #e3ebe6;white-space:nowrap}
+th{color:#45615a;background:#e3ebe6}td span{display:block;color:#60766e}
+i{display:inline-block;height:8px;background:#16937b;border-radius:4px;margin-right:8px}a{color:#086555}
+</style>
+<main>
+<header>SEC Deal Tracker · M&amp;A research <span id="mode"></span></header>
+<h1>How large is the breakup fee?</h1>
+<p>Compare each disclosed fee with the reported deal value. A $30 million fee on a $1 billion deal equals 3%.</p>
+<div class="stats">
+<div><small>Filings</small><b id="count"></b></div>
+<div><small>Usable ratios</small><b id="usable"></b></div>
+<div><small>Median fee / value</small><b id="median"></b></div>
+</div>
+<div class="filters">
+<input type="search" id="search" aria-label="Search companies" placeholder="Search buyer or target">
+<select id="form" aria-label="Filing type"><option value="">All forms</option><option>8-K</option><option>S-4</option><option>SC TO-T</option></select>
+<label><input type="checkbox" id="only"> Show usable ratios only</label>
+</div>
+<section><table><thead><tr><th>Buyer → Target</th><th>Form</th><th>Deal value</th><th>Breakup fee</th><th>Fee / value</th></tr></thead><tbody id="rows"></tbody></table></section>
+<p id="empty" hidden>No matching filings. Try clearing a filter.</p>
+<p>Each row is a filing. Several filings can describe one deal. Missing fees stay blank and are excluded from the median. Bars are scaled to the largest visible ratio.</p>
+<p>Check the fee payer and triggering conditions in the original agreement. Equity value and enterprise value can produce different ratios.</p>
+</main>
+<script>
+const data = /*DATA*/[];
+const el = id => document.getElementById(id);
+const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+const usd = n => n == null ? '—' : money.format(n);
+const pct = n => n == null ? '—' : n.toFixed(2)+'%';
+const ratio = d => d.deal_usd > 0 && d.breakup_usd != null && d.breakup_usd >= 0 ? 100*d.breakup_usd/d.deal_usd : null;
+el('mode').textContent = data.some(d=>d.source==='Synthetic') ? 'Includes fictional data' : 'Unverified filing screen';
+function render(){
+  const q = el('search').value.trim().toLowerCase();
+  const form = el('form').value;
+  const matches = data.filter(d=>
+    [d.acquirer,d.target].join(' ').toLowerCase().includes(q) &&
+    (!form || d.form===form) && (!el('only').checked || ratio(d)!=null));
+  const rates = matches.map(ratio).filter(n=>n!=null).sort((a,b)=>a-b);
+  const n = rates.length;
+  el('median').textContent = pct(n ? (rates[Math.floor((n-1)/2)]+rates[Math.floor(n/2)])/2 : null);
+  el('usable').textContent = n;
+  el('count').textContent = matches.length;
+  el('empty').hidden = matches.length>0;
+  el('rows').replaceChildren();
+  for(const d of matches){
+    const row = el('rows').insertRow();
+    function cell(text){const c=row.insertCell();c.textContent=text;return c;}
+    const name = cell((d.acquirer||'Unknown')+' → '+(d.target||'Unknown'));
+    const sub = document.createElement('span');
+    sub.textContent = d.filed+' · '+(d.consideration||'Terms unknown');
+    name.append(sub);
+    const filing = cell(d.form);
+    if(d.source?.startsWith('https://www.sec.gov/')){
+      const link=document.createElement('a');
+      link.href=d.source; link.textContent=d.form; filing.replaceChildren(link);
+    }
+    cell(usd(d.deal_usd));cell(usd(d.breakup_usd));
+    const r=ratio(d), c=cell(pct(r));
+    if(r!=null){
+      const bar=document.createElement('i');
+      bar.style.width=(90*r/(rates[n-1]||1))+'px';c.prepend(bar);
+    }
+  }
+}
+document.querySelectorAll('input,select').forEach(control=>control.addEventListener('input',render));
+render();
+</script></html>
